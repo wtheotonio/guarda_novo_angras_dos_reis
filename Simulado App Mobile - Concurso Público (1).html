@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0f2342">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Simulado Concurso • App Mobile</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#1e3a5f',
+                            900: '#0f2342',
+                            950: '#0a172b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Hide scrollbars for horizontal chips & native feel */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Smooth transitions */
+        .screen-fade { animation: fadeIn 0.2s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Bottom Sheet Slide Animation */
+        .sheet-panel {
+            transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+        }
+
+        /* Safe area padding for iOS */
+        .pb-safe { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+        .pt-safe { padding-top: max(0.5rem, env(safe-area-inset-top)); }
+
+        /* Tap highlight removal for native app feel */
+        * { -webkit-tap-highlight-color: transparent; }
+
+        /* Custom sleek scrollbar inside phone frame */
+        .app-scroll::-webkit-scrollbar { width: 4px; }
+        .app-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 999px; }
+    </style>
+</head>
+<body class="bg-slate-200 dark:bg-black text-slate-900 dark:text-slate-100 min-h-screen flex items-center justify-center sm:p-4 font-sans transition-colors duration-200">
+
+    <!-- Mobile App Shell (Fullscreen on real mobile, sleek smartphone frame on desktop) -->
+    <div id="app-shell" class="w-full sm:max-w-[430px] h-screen sm:h-[880px] sm:max-h-[94vh] bg-slate-50 dark:bg-slate-950 flex flex-col relative overflow-hidden sm:rounded-[38px] sm:shadow-[0_25px_70px_-15px_rgba(0,0,0,0.45)] sm:border-[6px] sm:border-slate-800 dark:sm:border-slate-800">
+
+        <!-- ============================================================ -->
+        <!-- 1. FIXED COMPACT APP BAR (TOP)                               -->
+        <!-- ============================================================ -->
+        <header class="shrink-0 bg-navy-900 text-white px-3.5 py-2.5 pt-safe shadow-md z-30 flex items-center justify-between gap-2">
+            <!-- Left: Title & Timer -->
+            <div class="flex flex-col min-w-0">
+                <div class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                    <h1 class="text-sm font-bold tracking-tight truncate">Simulado Concurso</h1>
+                </div>
+                <button onclick="toggleTimer()" class="flex items-center gap-1.5 text-[11px] font-mono text-amber-300 hover:text-amber-200 mt-0.5 w-fit">
+                    <svg id="timer-icon-pause" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <svg id="timer-icon-play" class="w-3.5 h-3.5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span id="timer-display" class="font-bold tracking-wider">04:30:00</span>
+                    <span id="timer-state-label" class="text-[9px] uppercase font-sans px-1 py-0.2 rounded bg-navy-800 text-slate-300">Ativo</span>
+                </button>
+            </div>
+
+            <!-- Right: Quick Actions (Map Sheet & Dark Mode) -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="openQuestionSheet()" title="Mapa de Questões" class="p-2 rounded-xl bg-navy-800 hover:bg-slate-700 active:scale-95 transition flex items-center gap-1 text-xs font-semibold">
+                    <svg class="w-4 h-4 text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                    </svg>
+                    <span id="top-answered-badge" class="font-mono text-[11px]">0/60</span>
+                </button>
+                <button onclick="toggleDarkMode()" title="Alternar Tema" class="p-2 rounded-xl bg-navy-800 hover:bg-slate-700 active:scale-95 transition">
+                    <svg class="w-4 h-4 text-slate-200 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                    </svg>
+                    <svg class="w-4 h-4 text-amber-300 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- ============================================================ -->
+        <!-- 2. SCROLLABLE APP CONTENT AREA                               -->
+        <!-- ============================================================ -->
+        <main id="app-content" class="flex-1 overflow-y-auto app-scroll px-3.5 py-4 space-y-4">
+
+            <!-- ========== SCREEN 1: INÍCIO (DASHBOARD) ========== -->
+            <section id="screen-home" class="screen-fade space-y-4">
+                <!-- Hero Status Card -->
+                <div class="bg-gradient-to-br from-navy-900 to-blue-800 text-white rounded-2xl p-4 shadow-md relative overflow-hidden">
+                    <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/10 blur-xl"></div>
+                    <p class="text-[11px] uppercase tracking-wider text-blue-200 font-semibold">Progresso Geral</p>
+                    <div class="flex items-end justify-between mt-1">
+                        <div>
+                            <div class="text-3xl font-extrabold font-mono leading-none"><span id="home-pct">0</span>%</div>
+                            <p class="text-xs text-blue-100 mt-1"><span id="home-answered">0</span> de 60 questões respondidas</p>
+                        </div>
+                        <button onclick="switchScreen('objetiva')" class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow transition">
+                            Continuar →
+                        </button>
+                    </div>
+                    <div class="w-full h-2 bg-white/20 rounded-full overflow-hidden mt-3.5">
+                        <div id="home-progress-bar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Quick Summary Grid -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div onclick="switchScreen('objetiva')" class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm active:scale-[0.98] transition cursor-pointer">
+                        <span class="text-[10px] uppercase font-bold text-blue-600 dark:text-blue-400">Prova Objetiva</span>
+                        <div class="text-lg font-extrabold font-mono mt-0.5">80,0 <span class="text-xs font-normal text-slate-500">pts</span></div>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">60 questões (A–E)</p>
+                    </div>
+                    <div onclick="switchScreen('redacao')" class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm active:scale-[0.98] transition cursor-pointer">
+                        <span class="text-[10px] uppercase font-bold text-amber-600 dark:text-amber-400">Redação</span>
+                        <div class="text-lg font-extrabold font-mono mt-0.5"><span id="home-essay-score">30,00</span> <span class="text-xs font-normal text-slate-500">/ 30</span></div>
+                        <p id="home-essay-status" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">Classificado (≥15)</p>
+                    </div>
+                </div>
+
+                <!-- Subject Weights Card -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-sm font-bold text-navy-900 dark:text-blue-300">Estrutura e Pesos</h2>
+                        <span class="text-[11px] text-slate-500">Total: 110 pts</span>
+                    </div>
+                    <div id="home-subjects-list" class="space-y-2.5">
+                        <!-- Injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Actions: Finish / Reset -->
+                <div class="flex gap-2.5 pt-1">
+                    <button onclick="openFinishModal()" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-bold shadow transition">
+                        Finalizar e Corrigir
+                    </button>
+                    <button onclick="openResetModal()" class="px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-[0.98] text-xs font-semibold transition">
+                        Reiniciar
+                    </button>
+                </div>
+            </section>
+
+            <!-- ========== SCREEN 2: OBJETIVA (60 QUESTÕES) ========== -->
+            <section id="screen-objetiva" class="screen-fade hidden space-y-3.5">
+                <!-- Scrollable Subject Chips -->
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="subject-chips">
+                    <!-- Injected by JS -->
+                </div>
+
+                <!-- Single Question Card (Mobile-First Thumb Friendly) -->
+                <div id="active-question-card" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 space-y-4">
+                    <!-- Injected by JS -->
+                </div>
+
+                <!-- Thumb-friendly Prev / Next Controls -->
+                <div class="flex items-center gap-2.5 pt-1">
+                    <button id="btn-prev-q" onclick="prevQuestion()" class="flex-1 py-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm active:scale-[0.98] transition flex items-center justify-center gap-1">
+                        ← Anterior
+                    </button>
+                    <button id="btn-next-q" onclick="nextQuestion()" class="flex-1 py-3.5 rounded-xl bg-navy-900 dark:bg-blue-600 text-white font-bold text-sm shadow active:scale-[0.98] transition flex items-center justify-center gap-1">
+                        Próxima →
+                    </button>
+                </div>
+
+                <!-- Quick link to finish on last questions -->
+                <button onclick="openFinishModal()" class="w-full py-2.5 rounded-xl border border-emerald-500/60 text-emerald-700 dark:text-emerald-400 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition">
+                    Encerrar Prova e Ver Resultado
+                </button>
+            </section>
+
+            <!-- ========== SCREEN 3: REDAÇÃO (TEXTO + ESPELHO/NOTA) ========== -->
+            <section id="screen-redacao" class="screen-fade hidden space-y-3.5">
+                <!-- Segmented Control Sub-tabs -->
+                <div class="grid grid-cols-2 p-1 bg-slate-200/80 dark:bg-slate-800 rounded-xl">
+                    <button id="essay-tab-btn-texto" onclick="switchEssaySubTab('texto')" class="py-2 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-900 text-navy-900 dark:text-white shadow-sm">
+                        ✍️ Texto & Tema
+                    </button>
+                    <button id="essay-tab-btn-espelho" onclick="switchEssaySubTab('espelho')" class="py-2 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400">
+                        📊 Espelho / Nota
+                    </button>
+                </div>
+
+                <!-- Sub-tab: Texto -->
+                <div id="essay-subtab-texto" class="space-y-3">
+                    <div class="bg-blue-50 dark:bg-blue-950/40 border-l-4 border-blue-600 rounded-r-xl p-3.5 text-xs leading-relaxed">
+                        <p class="font-bold text-navy-900 dark:text-blue-300 mb-1">Proposta Dissertativo-Argumentativa:</p>
+                        <p class="text-slate-700 dark:text-slate-300 italic">
+                            "A inteligência artificial e a governança digital no serviço público brasileiro: caminhos para ampliar a eficiência sem comprometer a transparência, a inclusão e os direitos fundamentais do cidadão."
+                        </p>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between text-[11px] font-mono text-slate-600 dark:text-slate-400">
+                            <span>Palavras: <strong id="essay-word-count" class="text-navy-900 dark:text-white">0</strong></span>
+                            <span>Linhas: <strong id="essay-line-count" class="text-navy-900 dark:text-white">0</strong>/30</span>
+                            <span>Carac.: <strong id="essay-char-count" class="text-navy-900 dark:text-white">0</strong></span>
+                        </div>
+                        <textarea id="essay-text" rows="13" oninput="onEssayTextInput()" placeholder="Digite aqui a sua redação dissertativo-argumentativa..." class="w-full p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 text-sm leading-6 font-serif focus:ring-2 focus:ring-blue-500 focus:outline-none resize-none"></textarea>
+                    </div>
+                </div>
+
+                <!-- Sub-tab: Espelho / Calculadora (3 Módulos) -->
+                <div id="essay-subtab-espelho" class="hidden space-y-3.5">
+                    <!-- Sticky-like Essay Total Card -->
+                    <div class="bg-navy-900 text-white rounded-2xl p-4 flex items-center justify-between shadow-md">
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider text-blue-300 font-semibold">Nota da Redação</div>
+                            <div class="text-2xl font-extrabold font-mono leading-tight"><span id="essay-total-score">30.00</span> <span class="text-xs font-normal text-slate-300">/ 30,00</span></div>
+                        </div>
+                        <div id="essay-status-badge" class="px-3 py-1.5 rounded-xl text-[11px] font-bold uppercase tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+                            CLASSIFICADO
+                        </div>
+                    </div>
+
+                    <!-- Módulo 1 -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+                            <h3 class="text-xs font-bold text-navy-900 dark:text-blue-300">Módulo 1: Formais (-0,25/erro)</h3>
+                            <span class="text-xs font-mono font-bold"><span id="mod1-subtotal">10.00</span>/10</span>
+                        </div>
+                        <div id="mod1-criteria" class="space-y-2"></div>
+                    </div>
+
+                    <!-- Módulo 2 -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+                            <h3 class="text-xs font-bold text-navy-900 dark:text-blue-300">Módulo 2: Textuais</h3>
+                            <span class="text-xs font-mono font-bold"><span id="mod2-subtotal">10.00</span>/10</span>
+                        </div>
+                        <div id="mod2-criteria" class="space-y-2.5"></div>
+                    </div>
+
+                    <!-- Módulo 3 -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+                            <h3 class="text-xs font-bold text-navy-900 dark:text-blue-300">Módulo 3: Técnicos</h3>
+                            <span class="text-xs font-mono font-bold"><span id="mod3-subtotal">10.00</span>/10</span>
+                        </div>
+                        <div id="mod3-criteria" class="space-y-2.5"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== SCREEN 4: RESULTADO & GABARITO ========== -->
+            <section id="screen-resultado" class="screen-fade hidden space-y-4">
+                <!-- Global Score Card -->
+                <div class="bg-gradient-to-br from-navy-900 to-slate-900 text-white rounded-2xl p-4 shadow-md space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] uppercase tracking-wider text-blue-300 font-semibold">Nota Global Estimada</span>
+                        <span id="res-global-pct" class="text-[11px] font-mono bg-white/10 px-2 py-0.5 rounded-full">0%</span>
+                    </div>
+                    <div class="text-3xl font-extrabold font-mono"><span id="res-global-score">0,00</span> <span class="text-sm font-normal text-slate-300">/ 110,0</span></div>
+                    <div class="grid grid-cols-2 gap-2.5 pt-1">
+                        <div class="bg-white/10 rounded-xl p-2.5">
+                            <div class="text-[10px] text-slate-300">Objetiva (0–80)</div>
+                            <div class="text-base font-bold font-mono" id="res-obj-score">0,0</div>
+                            <div class="text-[10px] text-emerald-300" id="res-obj-hits">0/60 acertos</div>
+                        </div>
+                        <div class="bg-white/10 rounded-xl p-2.5">
+                            <div class="text-[10px] text-slate-300">Redação (0–30)</div>
+                            <div class="text-base font-bold font-mono" id="res-essay-score">30,00</div>
+                            <div class="text-[10px] font-bold" id="res-essay-status">CLASSIFICADO</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Breakdown Bars by Subject -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+                    <h3 class="text-sm font-bold text-navy-900 dark:text-blue-300">Desempenho por Disciplina</h3>
+                    <div id="results-bars-container" class="space-y-3">
+                        <!-- Injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Commented Answer Key -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-sm font-bold text-navy-900 dark:text-white">Gabarito Comentado</h3>
+                        <div class="flex gap-1 bg-slate-200 dark:bg-slate-800 p-0.5 rounded-lg text-[11px] font-semibold">
+                            <button onclick="setReviewFilter('all')" id="rf-all" class="px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 shadow-sm">Todas</button>
+                            <button onclick="setReviewFilter('correct')" id="rf-correct" class="px-2.5 py-1 rounded-md text-slate-500">Acertos</button>
+                            <button onclick="setReviewFilter('wrong')" id="rf-wrong" class="px-2.5 py-1 rounded-md text-slate-500">Erros</button>
+                        </div>
+                    </div>
+                    <div id="review-container" class="space-y-3">
+                        <!-- Injected by JS -->
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- ============================================================ -->
+        <!-- 3. FIXED BOTTOM NAVIGATION BAR (4 TABS)                      -->
+        <!-- ============================================================ -->
+        <nav class="shrink-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-2 pt-1.5 pb-safe z-30 grid grid-cols-4 gap-1 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+            <button onclick="switchScreen('home')" id="nav-home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-blue-600 dark:text-blue-400 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                </svg>
+                <span class="text-[10px] font-bold mt-0.5">Início</span>
+            </button>
+            <button onclick="switchScreen('objetiva')" id="nav-objetiva" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                </svg>
+                <span class="text-[10px] font-bold mt-0.5">Objetiva</span>
+            </button>
+            <button onclick="switchScreen('redacao')" id="nav-redacao" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                </svg>
+                <span class="text-[10px] font-bold mt-0.5">Redação</span>
+            </button>
+            <button onclick="switchScreen('resultado')" id="nav-resultado" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                </svg>
+                <span class="text-[10px] font-bold mt-0.5">Resultado</span>
+            </button>
+        </nav>
+
+        <!-- ============================================================ -->
+        <!-- 4. BOTTOM SHEET: MAPA DAS 60 QUESTÕES                        -->
+        <!-- ============================================================ -->
+        <div id="question-sheet-backdrop" onclick="closeQuestionSheet()" class="absolute inset-0 bg-slate-900/60 backdrop-blur-[2px] z-40 hidden transition-opacity"></div>
+        <div id="question-sheet-panel" class="sheet-panel absolute left-0 right-0 bottom-0 z-50 bg-white dark:bg-slate-900 rounded-t-3xl shadow-2xl border-t border-slate-200 dark:border-slate-700 p-4 pb-safe max-h-[75%] flex flex-col translate-y-full">
+            <div class="w-12 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mb-3 shrink-0"></div>
+            <div class="flex items-center justify-between mb-3 shrink-0">
+                <div>
+                    <h3 class="text-sm font-bold text-navy-900 dark:text-white">Mapa de Questões</h3>
+                    <p class="text-[11px] text-slate-500">Toque para saltar rapidamente</p>
+                </div>
+                <button onclick="closeQuestionSheet()" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500">✕</button>
+            </div>
+            <div class="flex items-center gap-3 text-[10px] text-slate-500 mb-3 shrink-0">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-blue-600 inline-block"></span> Respondida</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded ring-2 ring-amber-400 bg-white dark:bg-slate-800 inline-block"></span> Atual</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-slate-200 dark:bg-slate-700 inline-block"></span> Em branco</span>
+            </div>
+            <div id="question-map-grid" class="grid grid-cols-6 gap-2 overflow-y-auto app-scroll pr-1 pb-2">
+                <!-- Injected by JS -->
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- 5. CUSTOM MODALS & TOAST NOTIFICATION                        -->
+        <!-- ============================================================ -->
+        <div id="finish-modal" class="absolute inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-5">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-3">
+                <h3 class="text-base font-bold text-navy-900 dark:text-white">Finalizar Simulado?</h3>
+                <p id="modal-summary-text" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+                <div class="flex gap-2 pt-2">
+                    <button onclick="closeModal('finish-modal')" class="flex-1 py-2.5 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700">Voltar</button>
+                    <button onclick="finalizeExam()" class="flex-1 py-2.5 text-xs font-bold rounded-xl bg-emerald-600 text-white shadow">Corrigir Agora</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="reset-modal" class="absolute inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-5">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-3">
+                <h3 class="text-base font-bold text-rose-600">Reiniciar Simulado?</h3>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">Todas as respostas salvas, o texto da redação e o cronômetro serão apagados do armazenamento local.</p>
+                <div class="flex gap-2 pt-2">
+                    <button onclick="closeModal('reset-modal')" class="flex-1 py-2.5 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700">Cancelar</button>
+                    <button onclick="confirmReset()" class="flex-1 py-2.5 text-xs font-bold rounded-xl bg-rose-600 text-white shadow">Apagar e Reiniciar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subtle Toast -->
+        <div id="toast" class="pointer-events-none absolute top-16 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-200 bg-navy-950/95 text-white text-xs font-semibold px-3.5 py-2 rounded-full shadow-lg border border-slate-700 whitespace-nowrap">
+            Progresso salvo
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. SUBJECT METADATA & 60 CONCURSO QUESTIONS DATABASE
+        // ============================================================
+        const SUBJECTS = [
+            { id: 'port', name: 'Língua Portuguesa', short: 'Português', count: 10, weight: 1.0, maxScore: 10 },
+            { id: 'rlm', name: 'Raciocínio Lógico-Matemático', short: 'RLM', count: 5, weight: 1.0, maxScore: 5 },
+            { id: 'dir', name: 'Direito Adm. e Constitucional', short: 'Direito', count: 20, weight: 1.0, maxScore: 20 },
+            { id: 'info', name: 'Noções de Informática', short: 'Informática', count: 5, weight: 1.0, maxScore: 5 },
+            { id: 'esp', name: 'Conhecimentos Específicos', short: 'Específicos', count: 20, weight: 2.0, maxScore: 40 },
+        ];
+
+        const QUESTIONS = [
+            // --- LÍNGUA PORTUGUESA (10 questões - Peso 1,0) ---
+            {
+                id: 1, subject: 'port',
+                text: 'Assinale a alternativa em que a concordância verbal está inteiramente de acordo com a norma-padrão da língua portuguesa.',
+                options: [
+                    'A) Haviam muitos candidatos aguardando o início da prova.',
+                    'B) Fazem dois anos que o último edital foi publicado.',
+                    'C) Trata-se de questões fundamentais para a eficiência do serviço público.',
+                    'D) Mais de um servidor se ausentaram da reunião ordinária.',
+                    'E) Aluga-se salas comerciais próximas ao centro administrativo.'
+                ], answer: 2,
+                exp: 'O verbo "tratar" seguido da preposição "de" é impessoal/indeterminado e deve permanecer no singular ("Trata-se de"). "Haver" no sentido de existir e "fazer" indicando tempo são impessoais.'
+            },
+            {
+                id: 2, subject: 'port',
+                text: 'Indique a opção em que o uso do sinal indicativo de crase está CORRETO.',
+                options: [
+                    'A) O servidor entregou o relatório à ela ontem.',
+                    'B) A reunião terá início à partir das nove horas.',
+                    'C) O diretor referiu-se àquelas normas aprovadas no semestre anterior.',
+                    'D) Os cidadãos têm direito à atendimento rápido e cortês.',
+                    'E) Ele foi à Brasília participar de uma conferência.'
+                ], answer: 2,
+                exp: 'Ocorre crase antes do pronome demonstrativo "aquelas" porque o verbo "referir-se" exige a preposição "a". Não há crase antes de pronomes pessoais, verbos, masculinas ou "Brasília".'
+            },
+            {
+                id: 3, subject: 'port',
+                text: 'No período "Embora os recursos fossem escassos, a equipe concluiu o projeto no prazo", a oração destacada expressa ideia de:',
+                options: ['A) Causa', 'B) Condição', 'C) Consequência', 'D) Concessão', 'E) Finalidade'], answer: 3,
+                exp: 'A conjunção "embora" introduz uma oração subordinada adverbial concessiva, indicando uma ressalva que não impede a realização da oração principal.'
+            },
+            {
+                id: 4, subject: 'port',
+                text: 'Assinale a alternativa em que a colocação pronominal está INCORRETA segundo a norma culta.',
+                options: [
+                    'A) Não se deve ignorar os princípios da administração pública.',
+                    'B) Me disseram que o edital será retificado ainda hoje.',
+                    'C) Quem lhe entregou o protocolo de requerimento?',
+                    'D) Os relatórios que nos enviaram estavam completos.',
+                    'E) Far-me-ia um grande favor se revisasse este ofício.'
+                ], answer: 1,
+                exp: 'Na norma culta, não se inicia período com pronome oblíquo átono ("Me disseram"). O correto seria "Disseram-me".'
+            },
+            {
+                id: 5, subject: 'port',
+                text: 'Assinale a opção em que todas as palavras estão acentuadas corretamente.',
+                options: [
+                    'A) Heroico, ideia, órgão, caráter.',
+                    'B) Heróico, assembléia, hífen, júri.',
+                    'C) Pólo, vôo, fácil, atrás.',
+                    'D) Itém, rúbrica, gratuito, tabu.',
+                    'E) Saúde, saída, juíz, raiz.'
+                ], answer: 0,
+                exp: 'Com o Novo Acordo Ortográfico, ditongos abertos "ei" e "oi" em paroxítonas perderam o acento (heroico, ideia, assembleia), bem como o hiato "oo" (voo).'
+            },
+            {
+                id: 6, subject: 'port',
+                text: 'Quanto à regência verbal, assinale a frase CORRETA:',
+                options: [
+                    'A) O funcionário assistiu o filme no auditório.',
+                    'B) Todos os candidatos visam o cargo de analista.',
+                    'C) O diretor procedeu à abertura do envelope licitatório.',
+                    'D) Ela obedeceu o regulamento interno sem questionar.',
+                    'E) Chegamos no tribunal antes do horário marcado.'
+                ], answer: 2,
+                exp: 'O verbo "proceder", no sentido de dar início, é transitivo indireto e exige a preposição "a" ("procedeu à abertura").'
+            },
+            {
+                id: 7, subject: 'port',
+                text: 'No trecho "O parecer jurídico ratificou a decisão da diretoria", o termo "ratificou" significa:',
+                options: ['A) Anulou', 'B) Corrigiu', 'C) Confirmou', 'D) Adiou', 'E) Revogou'], answer: 2,
+                exp: '"Ratificar" significa confirmar ou validar. Não deve ser confundido com "retificar", que significa corrigir.'
+            },
+            {
+                id: 8, subject: 'port',
+                text: 'Assinale a alternativa em que a pontuação está inteiramente CORRETA.',
+                options: [
+                    'A) Os servidores, que estavam presentes assinaram a ata.',
+                    'B) Em razão do feriado, o expediente será suspenso na sexta-feira.',
+                    'C) A comissão avaliou, todos os documentos apresentados.',
+                    'D) O gestor informou, que o sistema passará por manutenção.',
+                    'E) O cidadão pediu informações, e saiu satisfeito do atendimento.'
+                ], answer: 1,
+                exp: 'O adjunto adverbial deslocado no início do período ("Em razão do feriado,") é corretamente isolado por vírgula.'
+            },
+            {
+                id: 9, subject: 'port',
+                text: 'Assinale a alternativa em que o vocábulo "que" exerce a função de pronome relativo.',
+                options: [
+                    'A) É necessário que todos compareçam à capacitação.',
+                    'B) Estudou tanto que conseguiu a aprovação em primeiro lugar.',
+                    'C) A lei que regulamenta a matéria entrou em vigor ontem.',
+                    'D) O chefe afirmou que o prazo não será prorrogado.',
+                    'E) Que bela iniciativa teve o departamento de tecnologia!'
+                ], answer: 2,
+                exp: 'Em "A lei que regulamenta...", o "que" retoma o substantivo "lei" e pode ser substituído por "a qual".'
+            },
+            {
+                id: 10, subject: 'port',
+                text: 'Em "Os documentos foram arquivados pelo estagiário", a voz verbal é:',
+                options: [
+                    'A) Voz ativa.',
+                    'B) Voz passiva analítica.',
+                    'C) Voz passiva sintética.',
+                    'D) Voz reflexiva.',
+                    'E) Voz recíproca.'
+                ], answer: 1,
+                exp: 'A voz passiva analítica é formada por verbo auxiliar (foram) + particípio (arquivados) + agente da passiva.'
+            },
+
+            // --- RACIOCÍNIO LÓGICO-MATEMÁTICO (05 questões - Peso 1,0) ---
+            {
+                id: 11, subject: 'rlm',
+                text: 'Qual é a negação lógica da proposição: "Se o servidor estuda, então ele é aprovado"?',
+                options: [
+                    'A) Se o servidor não estuda, então ele não é aprovado.',
+                    'B) O servidor estuda e não é aprovado.',
+                    'C) O servidor não estuda ou é aprovado.',
+                    'D) Se o servidor é aprovado, então ele estuda.',
+                    'E) O servidor não estuda e não é aprovado.'
+                ], answer: 1,
+                exp: 'A negação de (P → Q) é "Mantém a primeira E nega a segunda" (P ∧ ¬Q): "O servidor estuda e não é aprovado".'
+            },
+            {
+                id: 12, subject: 'rlm',
+                text: 'Um processo administrativo aumentou de 200 para 250 páginas. O aumento percentual no número de páginas foi de:',
+                options: ['A) 20%', 'B) 25%', 'C) 30%', 'D) 40%', 'E) 50%'], answer: 1,
+                exp: 'Aumento de 50 páginas sobre 200: 50 / 200 = 0,25 = 25%.'
+            },
+            {
+                id: 13, subject: 'rlm',
+                text: 'Em uma repartição com 40 servidores, 24 usam óculos, 18 falam inglês e 10 usam óculos e falam inglês. Quantos NÃO usam óculos e NÃO falam inglês?',
+                options: ['A) 6', 'B) 8', 'C) 10', 'D) 12', 'E) 14'], answer: 1,
+                exp: 'n(A ∪ B) = 24 + 18 - 10 = 32. Logo, 40 - 32 = 8 servidores.'
+            },
+            {
+                id: 14, subject: 'rlm',
+                text: 'Considere a sequência lógica: 3, 6, 12, 24, 48, ___. O próximo termo é:',
+                options: ['A) 72', 'B) 84', 'C) 90', 'D) 96', 'E) 108'], answer: 3,
+                exp: 'Progressão geométrica de razão 2: 48 × 2 = 96.'
+            },
+            {
+                id: 15, subject: 'rlm',
+                text: 'Se 5 digitadores preparam 100 ofícios em 4 horas, quantas horas levarão 10 digitadores para preparar os mesmos 100 ofícios?',
+                options: ['A) 1 hora', 'B) 2 horas', 'C) 3 horas', 'D) 4 horas', 'E) 8 horas'], answer: 1,
+                exp: 'Grandezas inversamente proporcionais: dobrando os digitadores, o tempo cai pela metade (2 horas).'
+            },
+
+            // --- DIREITO ADMINISTRATIVO E CONSTITUCIONAL (20 questões - Peso 1,0) ---
+            {
+                id: 16, subject: 'dir',
+                text: 'Segundo o art. 37, caput, da CF/88, NÃO é um dos cinco princípios expressos da Administração Pública (LIMPE):',
+                options: ['A) Legalidade', 'B) Impessoalidade', 'C) Moralidade', 'D) Supremacia', 'E) Eficiência'], answer: 3,
+                exp: 'Os cinco princípios expressos são Legalidade, Impessoalidade, Moralidade, Publicidade e Eficiência (LIMPE).'
+            },
+            {
+                id: 17, subject: 'dir',
+                text: 'O remédio constitucional cabível para proteger direito líquido e certo, não amparado por habeas corpus ou habeas data, é o:',
+                options: ['A) Mandado de Injunção', 'B) Mandado de Segurança', 'C) Ação Popular', 'D) Ação Civil Pública', 'E) Habeas Corpus'], answer: 1,
+                exp: 'Art. 5º, LXIX, CF/88: Mandado de Segurança protege direito líquido e certo.'
+            },
+            {
+                id: 18, subject: 'dir',
+                text: 'O prazo de validade do concurso público será de:',
+                options: [
+                    'A) Até 1 ano, prorrogável uma vez por igual período.',
+                    'B) Até 2 anos, prorrogável uma vez por igual período.',
+                    'C) Até 2 anos, improrrogável.',
+                    'D) Até 3 anos, prorrogável uma vez por até 2 anos.',
+                    'E) Até 4 anos, sem possibilidade de prorrogação.'
+                ], answer: 1,
+                exp: 'Art. 37, III, CF/88: até dois anos, prorrogável uma vez, por igual período.'
+            },
+            {
+                id: 19, subject: 'dir',
+                text: 'São atributos clássicos do ato administrativo (mnemônico PATI), EXCETO:',
+                options: ['A) Presunção de legitimidade', 'B) Autoexecutoriedade', 'C) Tipicidade', 'D) Imperatividade', 'E) Irrevogabilidade'], answer: 4,
+                exp: 'Atos discricionários podem ser revogados por conveniência e oportunidade.'
+            },
+            {
+                id: 20, subject: 'dir',
+                text: 'A extinção de um ato administrativo válido por motivos de conveniência e oportunidade denomina-se:',
+                options: ['A) Anulação', 'B) Cassação', 'C) Revogação', 'D) Caducidade', 'E) Convalidação'], answer: 2,
+                exp: 'Revogação extingue ato válido por mérito administrativo (efeitos ex nunc).'
+            },
+            {
+                id: 21, subject: 'dir',
+                text: 'Quanto à responsabilidade civil do Estado (art. 37, § 6º, CF/88), adota-se, como regra geral, a teoria:',
+                options: [
+                    'A) Da irresponsabilidade estatal.',
+                    'B) Subjetiva baseada na culpa.',
+                    'C) Do risco integral.',
+                    'D) Objetiva, na modalidade do risco administrativo.',
+                    'E) Da culpa anônima do serviço.'
+                ], answer: 3,
+                exp: 'Adota-se a responsabilidade civil objetiva sob a modalidade do risco administrativo.'
+            },
+            {
+                id: 22, subject: 'dir',
+                text: 'São elementos necessários do ato administrativo (mnemônico COFIFOMOB):',
+                options: [
+                    'A) Competência, finalidade, forma, motivo e objeto.',
+                    'B) Competência, eficácia, validade, mérito e objeto.',
+                    'C) Legalidade, forma, motivo, mérito e finalidade.',
+                    'D) Poder, finalidade, forma, eficácia e publicidade.',
+                    'E) Competência, finalidade, discricionariedade, motivo e sanção.'
+                ], answer: 0,
+                exp: 'Os cinco elementos são: Competência, Finalidade, Forma, Motivo e Objeto.'
+            },
+            {
+                id: 23, subject: 'dir',
+                text: 'Conforme a CF/88, as autarquias são entidades da Administração Indireta criadas por:',
+                options: [
+                    'A) Decreto do Poder Executivo.',
+                    'B) Lei específica.',
+                    'C) Portaria ministerial.',
+                    'D) Registro na Junta Comercial.',
+                    'E) Medida provisória sem conversão.'
+                ], answer: 1,
+                exp: 'Art. 37, XIX, CF/88: somente por lei específica poderá ser criada autarquia.'
+            },
+            {
+                id: 24, subject: 'dir',
+                text: 'Qual o tempo de efetivo exercício para a aquisição da estabilidade pelo servidor concursado?',
+                options: ['A) 1 ano.', 'B) 2 anos.', 'C) 3 anos.', 'D) 4 anos.', 'E) 5 anos.'], answer: 2,
+                exp: 'Art. 41, CF/88: três anos de efetivo exercício.'
+            },
+            {
+                id: 25, subject: 'dir',
+                text: 'Sobre a inviolabilidade do domicílio (art. 5º, XI, CF/88), é permitido ingressar sem consentimento do morador:',
+                options: [
+                    'A) Apenas com ordem judicial, a qualquer hora.',
+                    'B) Em caso de flagrante delito ou desastre, ou para prestar socorro, a qualquer hora.',
+                    'C) Por determinação da autoridade policial durante o dia.',
+                    'D) Para cobrança de dívidas fiscais durante o dia.',
+                    'E) Sob nenhuma hipótese sem autorização judicial.'
+                ], answer: 1,
+                exp: 'Flagrante delito, desastre ou prestar socorro permitem entrada a qualquer hora; ordem judicial, apenas durante o dia.'
+            },
+            {
+                id: 26, subject: 'dir',
+                text: 'Na Nova Lei de Licitações (Lei nº 14.133/2021), deixou de existir a modalidade licitatória:',
+                options: ['A) Pregão', 'B) Concorrência', 'C) Concurso', 'D) Convite', 'E) Diálogo competitivo'], answer: 3,
+                exp: 'A Lei 14.133/2021 extinguiu as modalidades Tomada de Preços e Convite.'
+            },
+            {
+                id: 27, subject: 'dir',
+                text: 'O poder administrativo que permite escalonar funções, ordenar e rever a atuação dos agentes é o:',
+                options: ['A) Poder de Polícia', 'B) Poder Hierárquico', 'C) Poder Regulamentar', 'D) Poder Disciplinar', 'E) Poder Vinculado'], answer: 1,
+                exp: 'O Poder Hierárquico organiza internamente a Administração Pública.'
+            },
+            {
+                id: 28, subject: 'dir',
+                text: 'Assinale a característica correta do Poder de Polícia:',
+                options: [
+                    'A) É exercido apenas sobre servidores públicos.',
+                    'B) Possui como atributos a discricionariedade, autoexecutoriedade e coercibilidade.',
+                    'C) Não admite delegação de atos de fiscalização.',
+                    'D) Tem natureza estritamente interna.',
+                    'E) Visa punir exclusivamente crimes dolosos.'
+                ], answer: 1,
+                exp: 'Atributos clássicos: discricionariedade, autoexecutoriedade e coercibilidade (DAC).'
+            },
+            {
+                id: 29, subject: 'dir',
+                text: 'Havendo compatibilidade de horários, é PERMITIDA a acumulação remunerada de:',
+                options: [
+                    'A) Dois cargos administrativos quaisquer.',
+                    'B) Dois cargos de professor.',
+                    'C) Três cargos técnicos de nível médio.',
+                    'D) Um cargo de médico e dois de professor.',
+                    'E) Dois cargos de analista judiciário.'
+                ], answer: 1,
+                exp: 'Art. 37, XVI, CF/88 permite dois cargos de professor, havendo compatibilidade de horários.'
+            },
+            {
+                id: 30, subject: 'dir',
+                text: 'Os cargos, empregos e funções públicas são acessíveis aos brasileiros que preencham os requisitos em lei, assim como aos:',
+                options: [
+                    'A) Estrangeiros, na forma da lei.',
+                    'B) Estrangeiros residentes há mais de 20 anos apenas.',
+                    'C) Apenas brasileiros natos.',
+                    'D) Apátridas em qualquer situação.',
+                    'E) Cidadãos do Mercosul independentemente de lei.'
+                ], answer: 0,
+                exp: 'Art. 37, I, CF/88: acessíveis aos brasileiros e aos estrangeiros, na forma da lei.'
+            },
+            {
+                id: 31, subject: 'dir',
+                text: 'A invalidação de um ato administrativo por motivo de ilegalidade denomina-se:',
+                options: ['A) Revogação', 'B) Anulação', 'C) Convalidação', 'D) Encampação', 'E) Renúncia'], answer: 1,
+                exp: 'Anulação ocorre por vício de ilegalidade e produz efeitos retroativos (ex tunc).'
+            },
+            {
+                id: 32, subject: 'dir',
+                text: 'A nomeação de parente até o terceiro grau para cargo em comissão viola a Súmula Vinculante nº 13 do STF. Tal prática é:',
+                options: ['A) Desvio de finalidade', 'B) Nepotismo', 'C) Improbidade culposa', 'D) Prevaricação', 'E) Peculato'], answer: 1,
+                exp: 'A Súmula Vinculante 13 veda o nepotismo por ofender a impessoalidade e moralidade.'
+            },
+            {
+                id: 33, subject: 'dir',
+                text: 'Qual remédio assegura o conhecimento ou retificação de informações pessoais em bancos de dados governamentais?',
+                options: ['A) Habeas Corpus', 'B) Mandado de Segurança', 'C) Habeas Data', 'D) Ação Popular', 'E) Direito de Petição'], answer: 2,
+                exp: 'Art. 5º, LXXII, CF/88: Habeas Data.'
+            },
+            {
+                id: 34, subject: 'dir',
+                text: 'O princípio que veda a promoção pessoal de autoridades em atos, programas e obras públicas é o da:',
+                options: ['A) Eficiência', 'B) Moralidade', 'C) Impessoalidade', 'D) Legalidade', 'E) Continuidade'], answer: 2,
+                exp: 'Art. 37, § 1º, CF/88 reforça o princípio da impessoalidade.'
+            },
+            {
+                id: 35, subject: 'dir',
+                text: 'O controle exercido pelo Poder Judiciário sobre os atos administrativos discricionários abrange:',
+                options: [
+                    'A) O mérito administrativo (conveniência e oportunidade).',
+                    'B) Apenas a legalidade e a legitimidade.',
+                    'C) A substituição integral da vontade do administrador.',
+                    'D) A revogação por desinteresse público.',
+                    'E) Nenhuma hipótese, sendo imunes a controle.'
+                ], answer: 1,
+                exp: 'O Judiciário controla apenas legalidade e juridicidade, sem invadir o mérito administrativo.'
+            },
+
+            // --- NOÇÕES DE INFORMÁTICA (05 questões - Peso 1,0) ---
+            {
+                id: 36, subject: 'info',
+                text: 'No Excel/Calc, qual fórmula soma automaticamente os valores do intervalo de células de A1 até A10?',
+                options: ['A) =SOMAR(A1:A10)', 'B) =SOMA(A1:A10)', 'C) =TOTAL(A1;A10)', 'D) =ADICIONAR(A1:A10)', 'E) =MEDIA(A1:A10)'], answer: 1,
+                exp: 'Em português, a função correta é =SOMA(A1:A10).'
+            },
+            {
+                id: 37, subject: 'info',
+                text: 'Qual malware sequestra os dados do computador por criptografia e exige pagamento de resgate?',
+                options: ['A) Spyware', 'B) Keylogger', 'C) Ransomware', 'D) Adware', 'E) Phishing'], answer: 2,
+                exp: 'Ransomware criptografa arquivos e exige resgate para liberação.'
+            },
+            {
+                id: 38, subject: 'info',
+                text: 'No protocolo HTTPS, a letra "S" indica criptografia através de:',
+                options: ['A) FTP / Telnet', 'B) SSL / TLS', 'C) SMTP / POP3', 'D) DNS / DHCP', 'E) SNMP / ICMP'], answer: 1,
+                exp: 'HTTPS utiliza as camadas de segurança SSL/TLS.'
+            },
+            {
+                id: 39, subject: 'info',
+                text: 'No Windows 10/11, qual atalho abre rapidamente o Explorador de Arquivos?',
+                options: ['A) Windows + L', 'B) Windows + D', 'C) Windows + E', 'D) Windows + R', 'E) Ctrl + Shift + Esc'], answer: 2,
+                exp: 'Win + E abre o Explorador de Arquivos.'
+            },
+            {
+                id: 40, subject: 'info',
+                text: 'Técnica de engenharia social com e-mails falsos simulando instituições legítimas para roubar senhas:',
+                options: ['A) DDoS', 'B) Brute Force', 'C) Phishing', 'D) Firewall', 'E) Backdoor'], answer: 2,
+                exp: 'Phishing (pescaria) é a fraude que induz a vítima a fornecer dados confidenciais.'
+            },
+
+            // --- CONHECIMENTOS ESPECÍFICOS AO CARGO (20 questões - Peso 2,0) ---
+            {
+                id: 41, subject: 'esp',
+                text: 'Na gestão pública moderna, o ciclo PDCA é composto pelas etapas:',
+                options: [
+                    'A) Planejar, Dirigir, Controlar e Avaliar.',
+                    'B) Planejar (Plan), Fazer (Do), Checar (Check) e Agir (Act).',
+                    'C) Priorizar, Delegar, Corrigir e Aprovar.',
+                    'D) Pesquisar, Desenvolver, Comparar e Arquivar.',
+                    'E) Prever, Decidir, Comunicar e Auditar.'
+                ], answer: 1,
+                exp: 'PDCA = Plan (Planejar), Do (Fazer), Check (Checar), Act (Agir corretivamente).'
+            },
+            {
+                id: 42, subject: 'esp',
+                text: 'Pela LRF (LC nº 101/2000), a despesa com pessoal do Poder Executivo Municipal NÃO pode exceder da RCL:',
+                options: ['A) 45%', 'B) 50%', 'C) 54%', 'D) 60%', 'E) 65%'], answer: 2,
+                exp: 'Limite municipal total é 60%: 54% para o Executivo e 6% para o Legislativo.'
+            },
+            {
+                id: 43, subject: 'esp',
+                text: 'Instrumento de planejamento de 4 anos que define diretrizes, objetivos e metas para despesas de capital:',
+                options: ['A) PPA (Plano Plurianual)', 'B) LDO', 'C) LOA', 'D) RGF', 'E) Balanço Patrimonial'], answer: 0,
+                exp: 'O PPA (Plano Plurianual) tem vigência de 4 anos.'
+            },
+            {
+                id: 44, subject: 'esp',
+                text: 'Na arquivologia, o método em que os documentos são dispostos de acordo com a data denomina-se:',
+                options: ['A) Alfabético', 'B) Geográfico', 'C) Cronológico', 'D) Ideográfico', 'E) Numérico Simples'], answer: 2,
+                exp: 'O método cronológico ordena os documentos pela data.'
+            },
+            {
+                id: 45, subject: 'esp',
+                text: 'Segundo a Teoria das Três Idades, os arquivos de uso frequente junto aos órgãos produtores são os:',
+                options: ['A) Correntes', 'B) Intermediários', 'C) Permanentes', 'D) Mortos', 'E) Históricos'], answer: 0,
+                exp: 'Arquivos correntes (1ª idade) guardam documentos em curso ou de uso frequente.'
+            },
+            {
+                id: 46, subject: 'esp',
+                text: 'Pela Lei de Acesso à Informação (Lei nº 12.527/2011), o prazo máximo para fornecer informação pública é de:',
+                options: [
+                    'A) 10 dias, prorrogáveis por mais 5.',
+                    'B) 15 dias, prorrogáveis por mais 15.',
+                    'C) 20 dias, prorrogáveis por mais 10 mediante justificativa.',
+                    'D) 30 dias, improrrogáveis.',
+                    'E) 45 dias, prorrogáveis por mais 15.'
+                ], answer: 2,
+                exp: 'Art. 11 da LAI: 20 dias, prorrogáveis por mais 10.'
+            },
+            {
+                id: 47, subject: 'esp',
+                text: 'Na redação oficial, o padrão unificado de expediente para comunicações entre autoridades é o:',
+                options: ['A) Decreto', 'B) Ofício (Padrão Ofício)', 'C) Edital', 'D) Atestado', 'E) Certidão'], answer: 1,
+                exp: 'O Manual de Redação da Presidência adotou o Padrão Ofício.'
+            },
+            {
+                id: 48, subject: 'esp',
+                text: 'A avaliação de desempenho feita por autoavaliação, chefe, pares e subordinados é conhecida como:',
+                options: ['A) Avaliação 90°', 'B) Avaliação 180°', 'C) Avaliação 360°', 'D) Autoavaliação simples', 'E) Escala gráfica'], answer: 2,
+                exp: 'A Avaliação 360° reúne feedbacks de múltiplas fontes.'
+            },
+            {
+                id: 49, subject: 'esp',
+                text: 'O princípio orçamentário que exige que a LOA contenha todas as receitas e todas as despesas é o da:',
+                options: ['A) Unidade', 'B) Anualidade', 'C) Universalidade', 'D) Exclusividade', 'E) Não afetação'], answer: 2,
+                exp: 'Princípio da universalidade engloba a totalidade das receitas e despesas.'
+            },
+            {
+                id: 50, subject: 'esp',
+                text: 'Na análise SWOT (FOFA), são considerados fatores INTERNOS da organização:',
+                options: [
+                    'A) Oportunidades e Ameaças.',
+                    'B) Forças e Fraquezas.',
+                    'C) Forças e Oportunidades.',
+                    'D) Fraquezas e Ameaças.',
+                    'E) Missão e Visão.'
+                ], answer: 1,
+                exp: 'Forças e Fraquezas são variáveis internas e controláveis.'
+            },
+            {
+                id: 51, subject: 'esp',
+                text: 'Na LGPD (Lei nº 13.709/2018), dado sobre origem racial, religião, opinião política ou saúde é classificado como:',
+                options: [
+                    'A) Dado público anonimizado.',
+                    'B) Dado pessoal sensível.',
+                    'C) Dado estratégico sigiloso.',
+                    'D) Dado biométrico secundário.',
+                    'E) Dado aberto.'
+                ], answer: 1,
+                exp: 'Art. 5º, II, da LGPD: dado pessoal sensível.'
+            },
+            {
+                id: 52, subject: 'esp',
+                text: 'Método de estoque em que o primeiro item que entra é o primeiro a sair:',
+                options: ['A) UEPS (LIFO)', 'B) PEPS (FIFO)', 'C) Custo Médio', 'D) Curva ABC', 'E) Just-in-Time'], answer: 1,
+                exp: 'PEPS = Primeiro que Entra, Primeiro que Sai (FIFO).'
+            },
+            {
+                id: 53, subject: 'esp',
+                text: 'Na Curva ABC, os itens da Classe A correspondem geralmente a:',
+                options: [
+                    'A) Grande quantidade de itens com baixo valor econômico.',
+                    'B) Pequena quantidade de itens com a maior parte do valor total do estoque.',
+                    'C) Itens com valor intermediário.',
+                    'D) Materiais descartáveis.',
+                    'E) Bens imóveis.'
+                ], answer: 1,
+                exp: 'Pelo princípio 80/20, a Classe A tem poucos itens e alto valor financeiro.'
+            },
+            {
+                id: 54, subject: 'esp',
+                text: 'Estágio da despesa pública que cria para o Estado obrigação de pagamento (Lei nº 4.320/64):',
+                options: ['A) Liquidação', 'B) Pagamento', 'C) Empenho', 'D) Recolhimento', 'E) Fixação'], answer: 2,
+                exp: 'O empenho é o primeiro estágio da execução da despesa pública.'
+            },
+            {
+                id: 55, subject: 'esp',
+                text: 'Na gestão pública, "eficácia" está diretamente relacionada a:',
+                options: [
+                    'A) Fazer as coisas com menor custo.',
+                    'B) Atingir os objetivos e metas estabelecidos.',
+                    'C) Impacto social de longo prazo.',
+                    'D) Cumprimento do horário.',
+                    'E) Redução de pessoal.'
+                ], answer: 1,
+                exp: 'Eficiência = meios; Eficácia = metas/resultados; Efetividade = impacto.'
+            },
+            {
+                id: 56, subject: 'esp',
+                text: 'Documento oficial que registra de forma resumida e fiel as deliberações de uma reunião:',
+                options: ['A) Ata', 'B) Circular', 'C) Portaria', 'D) Declaração', 'E) Requerimento'], answer: 0,
+                exp: 'A ata é o registro formal e sucinto das ocorrências de uma reunião.'
+            },
+            {
+                id: 57, subject: 'esp',
+                text: 'No âmbito da ética no serviço público, é dever fundamental do servidor:',
+                options: [
+                    'A) Privilegiar conhecidos.',
+                    'B) Tratar cuidadosamente os usuários dos serviços.',
+                    'C) Retardar prestação de contas.',
+                    'D) Usar recursos públicos para fins particulares.',
+                    'E) Omitir erros administrativos.'
+                ], answer: 1,
+                exp: 'O servidor deve agir com urbanidade, respeito e cuidado no atendimento ao cidadão.'
+            },
+            {
+                id: 58, subject: 'esp',
+                text: 'Descentralização em que o Estado transfere apenas a execução de serviço a particular por contrato:',
+                options: ['A) Outorga', 'B) Delegação', 'C) Concentração', 'D) Avocação', 'E) Hierarquização'], answer: 1,
+                exp: 'Na delegação transfere-se apenas a execução, mantendo-se a titularidade com o Estado.'
+            },
+            {
+                id: 59, subject: 'esp',
+                text: 'Documento formal que autoriza a existência de um projeto e dá autoridade ao gerente:',
+                options: [
+                    'A) Termo de Abertura do Projeto (TAP)',
+                    'B) Relatório de Auditoria',
+                    'C) Balancete Mensal',
+                    'D) Termo de Encerramento',
+                    'E) Diário de Bordo'
+                ], answer: 0,
+                exp: 'O TAP (Project Charter) formaliza o início do projeto.'
+            },
+            {
+                id: 60, subject: 'esp',
+                text: 'Tabela que determina os prazos de guarda dos documentos e sua destinação final:',
+                options: [
+                    'A) Tabela Orçamentária',
+                    'B) Tabela de Temporalidade Documental (TTD)',
+                    'C) Guia de Remessa',
+                    'D) Planilha de Protocolo',
+                    'E) Lista de Frequência'
+                ], answer: 1,
+                exp: 'A TTD define os prazos de guarda nos arquivos e a destinação final.'
+            }
+        ];
+
+        // ============================================================
+        // 2. ESSAY GRADING CRITERIA (Exact 3 Modules)
+        // ============================================================
+        const ESSAY_MOD1 = [
+            { id: 'f1', label: 'Pontuação, acentuação e ortografia', max: 3.0 },
+            { id: 'f2', label: 'Concordância verbal e nominal', max: 1.0 },
+            { id: 'f3', label: 'Regência verbal e nominal', max: 1.0 },
+            { id: 'f4', label: 'Colocação pronominal', max: 1.0 },
+            { id: 'f5', label: 'Estrutura sintática e elementos coesivos', max: 3.0 },
+            { id: 'f6', label: 'Domínio da norma culta (outros desvios)', max: 1.0 }
+        ];
+
+        const ESSAY_MOD2 = [
+            { id: 't1', label: 'Respeito à tipologia textual solicitada', max: 2.0 },
+            { id: 't2', label: 'Sequência lógica (intro., des. e concl.)', max: 2.0 },
+            { id: 't3', label: 'Uso adequado de conectivos e anafóricos', max: 2.0 },
+            { id: 't4', label: 'Estrutura sintático-semântica dos períodos', max: 2.0 },
+            { id: 't5', label: 'Coerência e Coesão', max: 2.0 }
+        ];
+
+        const ESSAY_MOD3 = [
+            { id: 'c1', label: 'Compreensão da proposta', max: 2.0 },
+            { id: 'c2', label: 'Domínio dos conhecimentos específicos', max: 2.5 },
+            { id: 'c3', label: 'Fundamentação técnica e conceitos', max: 2.0 },
+            { id: 'c4', label: 'Análise crítica e argumentação', max: 2.0 },
+            { id: 'c5', label: 'Clareza, objetividade e desenvolvimento', max: 1.5 }
+        ];
+
+        // ============================================================
+        // 3. STATE & LOCALSTORAGE PERSISTENCE
+        // ============================================================
+        const STORAGE_KEY = 'simulado_concurso_mobile_v1';
+        let state = {
+            currentScreen: 'home',
+            currentQuestionIndex: 0, // 0 to 59
+            userAnswers: {},
+            essayText: '',
+            essayScores: {
+                mod1Errors: { f1: 0, f2: 0, f3: 0, f4: 0, f5: 0, f6: 0 },
+                mod2: { t1: 2.0, t2: 2.0, t3: 2.0, t4: 2.0, t5: 2.0 },
+                mod3: { c1: 2.0, c2: 2.5, c3: 2.0, c4: 2.0, c5: 1.5 }
+            },
+            timeLeft: 4 * 3600 + 30 * 60,
+            isFinished: false,
+            darkMode: false
+        };
+        let reviewFilter = 'all';
+        let timerPaused = false;
+        let timerInterval = null;
+        let toastTimeout = null;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = { ...state, ...parsed };
+                }
+            } catch (e) { /* ignore storage errors */ }
+            document.documentElement.classList.toggle('dark', !!state.darkMode);
+        }
+
+        function saveState(showFeedback = false) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                if (showFeedback) showToast('Progresso salvo');
+            } catch (e) { /* ignore */ }
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('opacity-0');
+            el.classList.add('opacity-100');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                el.classList.remove('opacity-100');
+                el.classList.add('opacity-0');
+            }, 1600);
+        }
+
+        // ============================================================
+        // 4. INITIALIZATION
+        // ============================================================
+        window.onload = function () {
+            loadState();
+            renderHome();
+            renderSubjectChips();
+            renderCurrentQuestion();
+            renderEssayCalculator();
+            document.getElementById('essay-text').value = state.essayText || '';
+            updateEssayCounters();
+            updateEssayScore();
+            updateProgressBadges();
+            updateTimerDisplay();
+            switchScreen(state.currentScreen || 'home', false);
+            startTimer();
+        };
+
+        // ============================================================
+        // 5. NAVIGATION & SCREENS
+        // ============================================================
+        function switchScreen(screenId, save = true) {
+            state.currentScreen = screenId;
+            if (save) saveState();
+
+            ['home', 'objetiva', 'redacao', 'resultado'].forEach(id => {
+                document.getElementById(`screen-${id}`).classList.toggle('hidden', id !== screenId);
+                const nav = document.getElementById(`nav-${id}`);
+                if (id === screenId) {
+                    nav.classList.add('text-blue-600', 'dark:text-blue-400', 'bg-blue-50', 'dark:bg-blue-950/40');
+                    nav.classList.remove('text-slate-500', 'dark:text-slate-400');
+                } else {
+                    nav.classList.remove('text-blue-600', 'dark:text-blue-400', 'bg-blue-50', 'dark:bg-blue-950/40');
+                    nav.classList.add('text-slate-500', 'dark:text-slate-400');
+                }
+            });
+
+            if (screenId === 'home') renderHome();
+            if (screenId === 'objetiva') { renderSubjectChips(); renderCurrentQuestion(); }
+            if (screenId === 'resultado') renderResults();
+            document.getElementById('app-content').scrollTop = 0;
+        }
+
+        function toggleDarkMode() {
+            state.darkMode = !state.darkMode;
+            document.documentElement.classList.toggle('dark', state.darkMode);
+            saveState();
+        }
+
+        // ============================================================
+        // 6. TIMER
+        // ============================================================
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (!timerPaused && !state.isFinished && state.timeLeft > 0) {
+                    state.timeLeft--;
+                    updateTimerDisplay();
+                    if (state.timeLeft % 15 === 0) saveState();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const h = String(Math.floor(state.timeLeft / 3600)).padStart(2, '0');
+            const m = String(Math.floor((state.timeLeft % 3600) / 60)).padStart(2, '0');
+            const s = String(state.timeLeft % 60).padStart(2, '0');
+            document.getElementById('timer-display').textContent = `${h}:${m}:${s}`;
+        }
+
+        function toggleTimer() {
+            timerPaused = !timerPaused;
+            document.getElementById('timer-icon-pause').classList.toggle('hidden', timerPaused);
+            document.getElementById('timer-icon-play').classList.toggle('hidden', !timerPaused);
+            document.getElementById('timer-state-label').textContent = timerPaused ? 'Pausa' : 'Ativo';
+        }
+
+        // ============================================================
+        // 7. HOME DASHBOARD
+        // ============================================================
+        function renderHome() {
+            const answered = Object.keys(state.userAnswers).length;
+            const pct = Math.round((answered / QUESTIONS.length) * 100);
+            document.getElementById('home-answered').textContent = answered;
+            document.getElementById('home-pct').textContent = pct;
+            document.getElementById('home-progress-bar').style.width = `${pct}%`;
+
+            const essayTotal = calculateEssayTotals().total;
+            document.getElementById('home-essay-score').textContent = essayTotal.toFixed(2).replace('.', ',');
+            const statusEl = document.getElementById('home-essay-status');
+            if (essayTotal >= 15) {
+                statusEl.textContent = 'Classificado (≥15)';
+                statusEl.className = 'text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5';
+            } else {
+                statusEl.textContent = 'Eliminado (<15)';
+                statusEl.className = 'text-[11px] font-semibold text-rose-600 dark:text-rose-400 mt-0.5';
+            }
+
+            document.getElementById('home-subjects-list').innerHTML = SUBJECTS.map(sub => {
+                const subQs = QUESTIONS.filter(q => q.subject === sub.id);
+                const subAns = subQs.filter(q => state.userAnswers[q.id] !== undefined).length;
+                const subPct = Math.round((subAns / sub.count) * 100);
+                return `
+                    <div onclick="jumpToSubject('${sub.id}')" class="cursor-pointer active:opacity-80">
+                        <div class="flex items-center justify-between text-xs mb-1">
+                            <span class="font-semibold text-slate-700 dark:text-slate-200">${sub.short}</span>
+                            <span class="font-mono text-[11px] text-slate-500">${subAns}/${sub.count} • ${sub.maxScore} pts</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                            <div class="h-full bg-blue-600 rounded-full transition-all" style="width: ${subPct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function jumpToSubject(subId) {
+            const idx = QUESTIONS.findIndex(q => q.subject === subId);
+            if (idx >= 0) {
+                state.currentQuestionIndex = idx;
+                switchScreen('objetiva');
+            }
+        }
+
+        // ============================================================
+        // 8. OBJETIVA (SINGLE QUESTION MOBILE VIEW + CHIPS)
+        // ============================================================
+        function renderSubjectChips() {
+            const currentSub = QUESTIONS[state.currentQuestionIndex].subject;
+            document.getElementById('subject-chips').innerHTML = SUBJECTS.map(sub => {
+                const active = currentSub === sub.id;
+                return `
+                    <button onclick="jumpToSubject('${sub.id}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition ${
+                        active
+                            ? 'bg-navy-900 dark:bg-blue-600 text-white shadow'
+                            : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800'
+                    }">
+                        ${sub.short}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderCurrentQuestion() {
+            const q = QUESTIONS[state.currentQuestionIndex];
+            const sub = SUBJECTS.find(s => s.id === q.subject);
+            const selected = state.userAnswers[q.id];
+
+            document.getElementById('active-question-card').innerHTML = `
+                <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
+                    <span class="px-2.5 py-1 rounded-lg bg-navy-900 dark:bg-blue-600 text-white text-xs font-bold font-mono">Q${q.id}/60</span>
+                    <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">${sub.short} • Peso ${sub.weight.toFixed(1).replace('.', ',')}</span>
+                </div>
+                <p class="text-[15px] font-medium leading-relaxed text-slate-800 dark:text-slate-100">${q.text}</p>
+                <div class="space-y-2.5 pt-1">
+                    ${q.options.map((opt, idx) => {
+                        const isSel = selected === idx;
+                        return `
+                            <button onclick="selectOption(${q.id}, ${idx})" class="w-full text-left flex items-start gap-3 p-3.5 rounded-xl border transition active:scale-[0.99] ${
+                                isSel
+                                    ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-600 text-navy-900 dark:text-blue-200 font-semibold shadow-sm'
+                                    : 'bg-slate-50/70 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                            }">
+                                <span class="mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${isSel ? 'border-blue-600' : 'border-slate-400'}">
+                                    ${isSel ? '<span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>' : ''}
+                                </span>
+                                <span class="text-sm leading-snug">${opt}</span>
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+
+            document.getElementById('btn-prev-q').disabled = state.currentQuestionIndex === 0;
+            document.getElementById('btn-prev-q').classList.toggle('opacity-40', state.currentQuestionIndex === 0);
+            document.getElementById('btn-next-q').textContent = state.currentQuestionIndex === QUESTIONS.length - 1 ? 'Finalizar ✓' : 'Próxima →';
+        }
+
+        function selectOption(qId, optIdx) {
+            state.userAnswers[qId] = optIdx;
+            saveState(true);
+            renderCurrentQuestion();
+            updateProgressBadges();
+        }
+
+        function prevQuestion() {
+            if (state.currentQuestionIndex > 0) {
+                state.currentQuestionIndex--;
+                renderSubjectChips();
+                renderCurrentQuestion();
+                document.getElementById('app-content').scrollTop = 0;
+            }
+        }
+
+        function nextQuestion() {
+            if (state.currentQuestionIndex < QUESTIONS.length - 1) {
+                state.currentQuestionIndex++;
+                renderSubjectChips();
+                renderCurrentQuestion();
+                document.getElementById('app-content').scrollTop = 0;
+            } else {
+                openFinishModal();
+            }
+        }
+
+        function updateProgressBadges() {
+            const count = Object.keys(state.userAnswers).length;
+            document.getElementById('top-answered-badge').textContent = `${count}/60`;
+        }
+
+        // ============================================================
+        // 9. BOTTOM SHEET: MAPA DE QUESTÕES
+        // ============================================================
+        function openQuestionSheet() {
+            const currentId = QUESTIONS[state.currentQuestionIndex].id;
+            document.getElementById('question-map-grid').innerHTML = QUESTIONS.map((q, idx) => {
+                const answered = state.userAnswers[q.id] !== undefined;
+                const isCurrent = q.id === currentId;
+                return `
+                    <button onclick="jumpFromSheet(${idx})" class="aspect-square rounded-xl text-xs font-bold flex items-center justify-center transition active:scale-90 ${
+                        answered ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                    } ${isCurrent ? 'ring-2 ring-amber-400 ring-offset-2 dark:ring-offset-slate-900' : ''}">
+                        ${q.id}
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('question-sheet-backdrop').classList.remove('hidden');
+            requestAnimationFrame(() => {
+                document.getElementById('question-sheet-panel').classList.remove('translate-y-full');
+            });
+        }
+
+        function closeQuestionSheet() {
+            document.getElementById('question-sheet-panel').classList.add('translate-y-full');
+            setTimeout(() => {
+                document.getElementById('question-sheet-backdrop').classList.add('hidden');
+            }, 250);
+        }
+
+        function jumpFromSheet(idx) {
+            state.currentQuestionIndex = idx;
+            closeQuestionSheet();
+            switchScreen('objetiva');
+        }
+
+        // ============================================================
+        // 10. REDAÇÃO (SUB-TABS, CONTADORES & CALCULADORA)
+        // ============================================================
+        function switchEssaySubTab(tab) {
+            const isTexto = tab === 'texto';
+            document.getElementById('essay-subtab-texto').classList.toggle('hidden', !isTexto);
+            document.getElementById('essay-subtab-espelho').classList.toggle('hidden', isTexto);
+
+            const bTexto = document.getElementById('essay-tab-btn-texto');
+            const bEspelho = document.getElementById('essay-tab-btn-espelho');
+            if (isTexto) {
+                bTexto.className = 'py-2 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-900 text-navy-900 dark:text-white shadow-sm';
+                bEspelho.className = 'py-2 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400';
+            } else {
+                bEspelho.className = 'py-2 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-900 text-navy-900 dark:text-white shadow-sm';
+                bTexto.className = 'py-2 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400';
+            }
+        }
+
+        function onEssayTextInput() {
+            state.essayText = document.getElementById('essay-text').value;
+            updateEssayCounters();
+            saveState();
+        }
+
+        function updateEssayCounters() {
+            const text = document.getElementById('essay-text').value;
+            const chars = text.length;
+            const words = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
+            const lines = text.trim() === '' ? 0 : text.split('\n').reduce((acc, line) => acc + Math.max(1, Math.ceil(line.length / 65)), 0);
+            document.getElementById('essay-char-count').textContent = chars;
+            document.getElementById('essay-word-count').textContent = words;
+            document.getElementById('essay-line-count').textContent = lines;
+        }
+
+        function renderEssayCalculator() {
+            document.getElementById('mod1-criteria').innerHTML = ESSAY_MOD1.map(c => `
+                <div class="flex items-center justify-between gap-2 text-[11px] bg-slate-50 dark:bg-slate-950/60 p-2.5 rounded-xl border border-slate-100 dark:border-slate-800">
+                    <div class="min-w-0">
+                        <div class="font-semibold text-slate-800 dark:text-slate-200 leading-tight">${c.label}</div>
+                        <div class="text-slate-500 text-[10px]">Máx ${c.max.toFixed(1).replace('.', ',')} • -0,25/erro</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <input type="number" min="0" max="40" value="${state.essayScores.mod1Errors[c.id] || 0}"
+                            oninput="onMod1Change('${c.id}', this.value)"
+                            class="w-12 p-1 text-center font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+                        <span id="score-${c.id}" class="w-9 text-right font-mono font-bold text-blue-600 dark:text-blue-400"></span>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('mod2-criteria').innerHTML = ESSAY_MOD2.map(c => `
+                <div class="space-y-1">
+                    <div class="flex justify-between text-[11px]">
+                        <span class="font-semibold text-slate-700 dark:text-slate-200">${c.label}</span>
+                        <span class="font-mono font-bold text-blue-600 dark:text-blue-400"><span id="score-${c.id}"></span>/${c.max.toFixed(1).replace('.', ',')}</span>
+                    </div>
+                    <input type="range" min="0" max="${c.max}" step="0.25" value="${state.essayScores.mod2[c.id]}"
+                        oninput="onMod2Change('${c.id}', this.value)" class="w-full accent-blue-600">
+                </div>
+            `).join('');
+
+            document.getElementById('mod3-criteria').innerHTML = ESSAY_MOD3.map(c => `
+                <div class="space-y-1">
+                    <div class="flex justify-between text-[11px]">
+                        <span class="font-semibold text-slate-700 dark:text-slate-200">${c.label}</span>
+                        <span class="font-mono font-bold text-blue-600 dark:text-blue-400"><span id="score-${c.id}"></span>/${c.max.toFixed(1).replace('.', ',')}</span>
+                    </div>
+                    <input type="range" min="0" max="${c.max}" step="0.25" value="${state.essayScores.mod3[c.id]}"
+                        oninput="onMod3Change('${c.id}', this.value)" class="w-full accent-blue-600">
+                </div>
+            `).join('');
+        }
+
+        function onMod1Change(id, val) {
+            state.essayScores.mod1Errors[id] = Math.max(0, parseInt(val) || 0);
+            updateEssayScore();
+            saveState();
+        }
+        function onMod2Change(id, val) {
+            state.essayScores.mod2[id] = parseFloat(val) || 0;
+            updateEssayScore();
+            saveState();
+        }
+        function onMod3Change(id, val) {
+            state.essayScores.mod3[id] = parseFloat(val) || 0;
+            updateEssayScore();
+            saveState();
+        }
+
+        function calculateEssayTotals() {
+            let mod1 = 0, mod2 = 0, mod3 = 0;
+            ESSAY_MOD1.forEach(c => {
+                const s = Math.max(0, c.max - (state.essayScores.mod1Errors[c.id] || 0) * 0.25);
+                mod1 += s;
+                const el = document.getElementById(`score-${c.id}`);
+                if (el) el.textContent = s.toFixed(2);
+            });
+            ESSAY_MOD2.forEach(c => {
+                const s = state.essayScores.mod2[c.id] ?? c.max;
+                mod2 += s;
+                const el = document.getElementById(`score-${c.id}`);
+                if (el) el.textContent = s.toFixed(2);
+            });
+            ESSAY_MOD3.forEach(c => {
+                const s = state.essayScores.mod3[c.id] ?? c.max;
+                mod3 += s;
+                const el = document.getElementById(`score-${c.id}`);
+                if (el) el.textContent = s.toFixed(2);
+            });
+            return { mod1, mod2, mod3, total: mod1 + mod2 + mod3 };
+        }
+
+        function updateEssayScore() {
+            const { mod1, mod2, mod3, total } = calculateEssayTotals();
+            document.getElementById('mod1-subtotal').textContent = mod1.toFixed(2);
+            document.getElementById('mod2-subtotal').textContent = mod2.toFixed(2);
+            document.getElementById('mod3-subtotal').textContent = mod3.toFixed(2);
+            document.getElementById('essay-total-score').textContent = total.toFixed(2);
+
+            const badge = document.getElementById('essay-status-badge');
+            if (total >= 15.0) {
+                badge.textContent = 'CLASSIFICADO';
+                badge.className = 'px-3 py-1.5 rounded-xl text-[11px] font-bold uppercase tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+            } else {
+                badge.textContent = 'DESCLASSIFICADO / ELIMINADO';
+                badge.className = 'px-3 py-1.5 rounded-xl text-[10px] font-bold uppercase tracking-wide bg-rose-500/20 text-rose-300 border border-rose-400/40';
+            }
+        }
+
+        // ============================================================
+        // 11. MODALS, RESULTS & COMMENTED REVIEW
+        // ============================================================
+        function openFinishModal() {
+            const count = Object.keys(state.userAnswers).length;
+            document.getElementById('modal-summary-text').textContent =
+                `Você respondeu ${count} de 60 questões objetivas. Deseja gerar o boletim final com o gabarito comentado?`;
+            document.getElementById('finish-modal').classList.remove('hidden');
+            document.getElementById('finish-modal').classList.add('flex');
+        }
+
+        function openResetModal() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+            document.getElementById('reset-modal').classList.add('flex');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            document.getElementById(id).classList.remove('flex');
+        }
+
+        function finalizeExam() {
+            closeModal('finish-modal');
+            state.isFinished = true;
+            timerPaused = true;
+            saveState();
+            switchScreen('resultado');
+            showToast('Simulado corrigido!');
+        }
+
+        function confirmReset() {
+            localStorage.removeItem(STORAGE_KEY);
+            location.reload();
+        }
+
+        function renderResults() {
+            let totalHits = 0, totalObjScore = 0;
+            const barsHtml = SUBJECTS.map(sub => {
+                const subQs = QUESTIONS.filter(q => q.subject === sub.id);
+                const hits = subQs.filter(q => state.userAnswers[q.id] === q.answer).length;
+                const score = hits * sub.weight;
+                const pct = ((score / sub.maxScore) * 100).toFixed(0);
+                totalHits += hits;
+                totalObjScore += score;
+
+                return `
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-semibold text-slate-700 dark:text-slate-200">${sub.short}</span>
+                            <span class="font-mono text-[11px] font-bold">${hits}/${sub.count} • ${score.toFixed(1).replace('.', ',')} pts (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                            <div class="h-full ${pct >= 50 ? 'bg-emerald-500' : 'bg-rose-500'} rounded-full transition-all" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const essayTotal = calculateEssayTotals().total;
+            const globalScore = totalObjScore + essayTotal;
+            const globalPct = ((globalScore / 110) * 100).toFixed(1);
+
+            document.getElementById('res-obj-score').textContent = totalObjScore.toFixed(1).replace('.', ',');
+            document.getElementById('res-obj-hits').textContent = `${totalHits}/60 acertos`;
+            document.getElementById('res-essay-score').textContent = essayTotal.toFixed(2).replace('.', ',');
+            const statusEl = document.getElementById('res-essay-status');
+            statusEl.textContent = essayTotal >= 15 ? 'CLASSIFICADO' : 'ELIMINADO';
+            statusEl.className = `text-[10px] font-bold ${essayTotal >= 15 ? 'text-emerald-300' : 'text-rose-300'}`;
+
+            document.getElementById('res-global-score').textContent = globalScore.toFixed(2).replace('.', ',');
+            document.getElementById('res-global-pct').textContent = `${globalPct}%`;
+            document.getElementById('results-bars-container').innerHTML = barsHtml;
+
+            renderReviewList();
+        }
+
+        function setReviewFilter(f) {
+            reviewFilter = f;
+            ['all', 'correct', 'wrong'].forEach(k => {
+                const btn = document.getElementById(`rf-${k}`);
+                btn.className = k === f
+                    ? 'px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 shadow-sm text-navy-900 dark:text-white'
+                    : 'px-2.5 py-1 rounded-md text-slate-500';
+            });
+            renderReviewList();
+        }
+
+        function renderReviewList() {
+            const list = QUESTIONS.filter(q => {
+                const ok = state.userAnswers[q.id] === q.answer;
+                if (reviewFilter === 'correct') return ok;
+                if (reviewFilter === 'wrong') return !ok;
+                return true;
+            });
+
+            if (list.length === 0) {
+                document.getElementById('review-container').innerHTML = `<p class="text-xs text-slate-500 text-center py-4">Nenhuma questão neste filtro.</p>`;
+                return;
+            }
+
+            document.getElementById('review-container').innerHTML = list.map(q => {
+                const ans = state.userAnswers[q.id];
+                const ok = ans === q.answer;
+                const sub = SUBJECTS.find(s => s.id === q.subject)?.short || '';
+                return `
+                    <div class="p-3.5 rounded-2xl border ${ok ? 'border-emerald-200 dark:border-emerald-900 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-rose-200 dark:border-rose-900 bg-rose-50/40 dark:bg-rose-950/20'} space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-navy-900 text-white">Q${q.id} • ${sub}</span>
+                            <span class="text-[11px] font-bold ${ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">${ok ? '✓ Acerto' : (ans === undefined ? '○ Branco' : '✗ Erro')}</span>
+                        </div>
+                        <p class="text-xs font-medium leading-relaxed text-slate-800 dark:text-slate-100">${q.text}</p>
+                        <div class="text-[11px] space-y-0.5">
+                            <p><strong class="text-emerald-700 dark:text-emerald-400">Gabarito:</strong> ${q.options[q.answer]}</p>
+                            ${!ok && ans !== undefined ? `<p><strong class="text-rose-700 dark:text-rose-400">Sua resposta:</strong> ${q.options[ans]}</p>` : ''}
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                            <strong class="text-navy-900 dark:text-blue-400">Comentário:</strong> ${q.exp}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+    </script>
+</body>
+</html>
