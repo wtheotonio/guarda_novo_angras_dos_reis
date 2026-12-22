@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GCM Angra Prep — Simulados, Flashcards e Redação</title>
+<title>GCM Angra Prep 3.0 — Simulados, Flashcards e Redação</title>
 <meta name="description" content="Preparação para o concurso da Guarda Civil Municipal de Angra dos Reis (IDIB): simulado oficial de 60 questões, flashcards, redação e ranking.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="topbar"><div class="topbar-in">
 <div class="logo">🛡️</div>
-<div class="brand"><h1>GCM ANGRA PREP</h1><p>Edital 01/2026 • Banca IDIB • Não oficial</p></div>
+<div class="brand"><h1>GCM ANGRA PREP <span style="color:var(--gold)">3.0</span></h1><p>Edital 01/2026 • Banca IDIB • Não oficial</p></div>
 <div class="spacer"></div>
 <div class="pill">⏳ Faltam <b id="pillDias">–</b> dias para a prova</div>
 </div></div>
@@ -20,6 +20,7 @@
 <button data-tab="red" onclick="tab('red',this)">✍️ Redação</button>
 <button data-tab="fl" onclick="tab('fl',this)">🃏 Flashcards</button>
 <button data-tab="rank" onclick="tab('rank',this)">🏆 RankPro</button>
+<button data-tab="erros" onclick="tab('erros',this)">📓 Caderno de Erros <span id="errosBadge"></span></button>
 </nav>
 
 <main>
@@ -43,7 +44,7 @@
   </div>
 
   <div class="grid">
-    <div class="card stat"><div class="ic">📋</div><div class="num">60</div><div class="lbl">questões no formato oficial, valendo <b>80 pontos</b></div></div>
+    <div class="card stat"><div class="ic">📋</div><div class="num">120</div><div class="lbl">questões comentadas no banco — simulado de 60 no formato oficial, valendo <b>80 pontos</b></div></div>
     <div class="card stat"><div class="ic">⚖️</div><div class="num">Peso 2</div><div class="lbl">nas 20 questões de <b>Conhecimentos Específicos</b> (40 dos 80 pontos)</div></div>
     <div class="card stat"><div class="ic">🎯</div><div class="num">40 pts</div><div class="lbl">nota de corte + mínimos por disciplina para não ser eliminado</div></div>
     <div class="card stat"><div class="ic">✍️</div><div class="num">20–30</div><div class="lbl">linhas de redação valendo <b>30 pontos</b> (mínimo de 15)</div></div>
@@ -103,14 +104,23 @@
 <section id="rank" class="tab"><div class="card"><h2>🏆 RankPro — Ranking local</h2>
 <input type="text" id="nome" placeholder="Seu nome">
 <table><thead><tr><th>#</th><th>Nome</th><th>Nota/80</th><th>Acertos</th></tr></thead><tbody id="rankBody"></tbody></table>
-<p class="small">Faça o simulado e clique em “Salvar no RankPro”. O ranking fica salvo neste aparelho.</p></div></section>
+<p class="small">Faça o simulado e clique em “Salvar no RankPro”. O ranking fica salvo neste aparelho.</p></div>
+<div class="card"><h3>📈 Histórico de simulados</h3><div id="historico"><p class="small">Nenhum simulado finalizado ainda.</p></div></div></section>
+
+<!-- ============ CADERNO DE ERROS ============ -->
+<section id="erros" class="tab"><div class="card"><h2>📓 Caderno de Erros</h2>
+<p class="small">Toda questão que você errar — no banco ou no simulado — cai aqui automaticamente. Revise até acertar: ao responder certo, ela sai do caderno.</p>
+<p id="errosResumo" class="small"></p>
+<button class="btn ghost" onclick="limparErros()">🗑️ Limpar caderno</button>
+</div><div id="errosLista"></div></section>
 </main>
 
 <footer>GCM Angra Prep — material de estudo não oficial, sem vínculo com a Prefeitura de Angra dos Reis ou com a banca IDIB.<br>Confira sempre o edital e suas retificações nos canais oficiais.</footer>
 
 <script type="module">
 import {QUESTOES_60,FLASHCARDS,TEMAS_REDACAO} from './dados.js';
-const Q=QUESTOES_60; let last=null;
+import {QUESTOES_EXTRA} from './dados-extra.js';
+const Q=[...QUESTOES_60,...QUESTOES_EXTRA]; let last=null;
 const DISCIPLINAS=['Português','Raciocínio Lógico','Direito','Informática','Específicos'];
 const CHECKS=[
 {id:'d1a',dia:'dia1',txt:'08:00–09:30 • Específicos 1: Lei 13.022, uso da força, Direitos Humanos'},
@@ -152,15 +162,32 @@ document.getElementById('tema').innerHTML=TEMAS_REDACAO.map(t=>`<option>${t}</op
 document.getElementById('cards').innerHTML=FLASHCARDS.map(f=>`<div class="flash" onclick="this.classList.toggle('flip')"><div class="flash-in"><div class="face">${f[0]}</div><div class="face back">${f[1]}</div></div></div>`).join('');
 window.tab=(id,b)=>{document.querySelectorAll('.tab').forEach(e=>e.classList.remove('on'));document.getElementById(id).classList.add('on');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');window.scrollTo({top:0,behavior:'smooth'})};
 window.irPara=(id)=>{const b=document.querySelector(`nav button[data-tab="${id}"]`);window.tab(id,b)};
+
+let erros=JSON.parse(localStorage.getItem('cadernoErros')||'[]');
+function salvarErros(){localStorage.setItem('cadernoErros',JSON.stringify(erros));renderErros()}
+function registrarErro(id){if(!erros.includes(id)){erros.push(id);salvarErros()}}
+function removerErro(id){erros=erros.filter(x=>x!=id);salvarErros()}
+window.limparErros=()=>{if(confirm('Limpar todo o caderno de erros?')){erros=[];salvarErros()}};
+function renderErros(){
+  document.getElementById('errosBadge').innerText=erros.length?`(${erros.length})`:'';
+  document.getElementById('errosResumo').innerHTML=erros.length?`Você tem <b>${erros.length}</b> ${erros.length==1?'questão':'questões'} para revisar.`:'🎉 Caderno vazio! Nenhum erro registrado.';
+  document.getElementById('errosLista').innerHTML=Q.filter(q=>erros.includes(q.id)).map(q=>`<div class="card"><div class="qhead"><span class="chip">${q.d}</span><span class="chip peso">Peso ${q.p}</span></div><p>${q.e}</p>${q.a.map((a,i)=>`<button class="alt" onclick="resp(${q.id},${i},this)">${'ABCDE'[i]}) ${a}</button>`).join('')}<p id="c${q.id}" class="small"></p></div>`).join('');
+}
+function renderHistorico(){
+  const hist=JSON.parse(localStorage.getItem('historicoSimulados')||'[]');
+  if(!hist.length)return;
+  const max=80;
+  document.getElementById('historico').innerHTML=hist.slice(-10).map((s,i)=>`<div class="bar-row"><div class="bar-lbl"><span>${s.data}</span><span><b>${s.nota}/80</b> • ${s.ac} acertos</span></div><div class="bar"><i style="width:${Math.round(s.nota/max*100)}%"></i></div></div>`).join('')+`<p class="small">Meta: passar dos <b>40 pontos</b> (nota de corte) com folga.</p>`;
+}
 window.renderQ=()=>{let f=document.getElementById('filtro').value;document.getElementById('lista').innerHTML=Q.filter(q=>!f||q.d==f).map(q=>`<div class="card"><div class="qhead"><span class="chip">${q.d}</span><span class="chip peso">Peso ${q.p}</span></div><p>${q.e}</p>${q.a.map((a,i)=>`<button class="alt" onclick="resp(${q.id},${i},this)">${'ABCDE'[i]}) ${a}</button>`).join('')}<p id="c${q.id}" class="small"></p></div>`).join('')};
-window.resp=(id,i,btn)=>{let q=Q.find(x=>x.id==id);btn.className='alt '+(i==q.g?'ok':'err');document.getElementById('c'+id).innerText=(i==q.g?'✅ Correta. ':'❌ Errada. Gabarito '+'ABCDE'[q.g]+'. ')+q.c};
+window.resp=(id,i,btn)=>{let q=Q.find(x=>x.id==id);btn.className='alt '+(i==q.g?'ok':'err');if(i==q.g)removerErro(id);else registrarErro(id);document.getElementById('c'+id).innerText=(i==q.g?'✅ Correta. ':'❌ Errada. Gabarito '+'ABCDE'[q.g]+'. ')+q.c};
 let sim=[],ti,seg=18000; window.sr={};
-window.iniciar=()=>{sim=[...Q].sort(()=>Math.random()-.5);window.sr={};seg=18000;clearInterval(ti);document.getElementById('res').innerHTML='';ti=setInterval(()=>{seg--;document.getElementById('timer').innerText=[seg/3600,seg%3600/60,seg%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':')},1000);document.getElementById('area').innerHTML=sim.map((q,i)=>`<div class="card"><div class="qhead"><span class="chip">${i+1} • ${q.d}</span><span class="chip peso">Peso ${q.p}</span></div><p>${q.e}</p>${q.a.map((a,j)=>`<label><input type="radio" name="s${q.id}" style="width:auto" onchange="sr[${q.id}]=${j}"> ${'ABCDE'[j]}) ${a}</label><br>`).join('')}</div>`).join('')+`<button class="btn" onclick="finalizar()">🏁 Finalizar e ver nota</button>`};
-window.finalizar=()=>{clearInterval(ti);let ac=0,pa=0,pt=0,por={};sim.forEach(q=>{pt+=q.p;por[q.d]=por[q.d]||0;if(window.sr[q.id]==q.g){ac++;pa+=q.p;por[q.d]+=q.p}});let nota=Math.round(pa/pt*80);last={nota,ac};localStorage.setItem('ultimoSimulado',JSON.stringify({nota,ac,por}));renderProgresso();document.getElementById('res').innerHTML=`<div class="card" style="text-align:center"><div class="score-big">${nota}/80</div><p>${ac} acertos de ${sim.length} questões ${nota>=40?'• ✅ Acima da nota de corte!':'• ⚠️ Abaixo dos 40 — revise os Específicos (peso 2)'}</p><p class="small">${DISCIPLINAS.map(d=>`${d}: <b>${por[d]||0}</b>`).join(' • ')}</p><button class="btn" onclick="salvar()">🏆 Salvar no RankPro</button></div>`;document.getElementById('res').scrollIntoView({behavior:'smooth'})};
+window.iniciar=()=>{const sorteia=(d,n)=>Q.filter(q=>q.d==d).sort(()=>Math.random()-.5).slice(0,n);sim=[...sorteia('Português',10),...sorteia('Raciocínio Lógico',10),...sorteia('Direito',10),...sorteia('Informática',10),...sorteia('Específicos',20)].sort(()=>Math.random()-.5);window.sr={};seg=18000;clearInterval(ti);document.getElementById('res').innerHTML='';ti=setInterval(()=>{seg--;document.getElementById('timer').innerText=[seg/3600,seg%3600/60,seg%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':')},1000);document.getElementById('area').innerHTML=sim.map((q,i)=>`<div class="card"><div class="qhead"><span class="chip">${i+1} • ${q.d}</span><span class="chip peso">Peso ${q.p}</span></div><p>${q.e}</p>${q.a.map((a,j)=>`<label><input type="radio" name="s${q.id}" style="width:auto" onchange="sr[${q.id}]=${j}"> ${'ABCDE'[j]}) ${a}</label><br>`).join('')}</div>`).join('')+`<button class="btn" onclick="finalizar()">🏁 Finalizar e ver nota</button>`};
+window.finalizar=()=>{clearInterval(ti);let ac=0,pa=0,pt=0,por={};sim.forEach(q=>{pt+=q.p;por[q.d]=por[q.d]||0;if(window.sr[q.id]==q.g){ac++;pa+=q.p;por[q.d]+=q.p}});let nota=Math.round(pa/pt*80);last={nota,ac};sim.forEach(q=>{if(window.sr[q.id]!==undefined&&window.sr[q.id]!=q.g)registrarErro(q.id);else if(window.sr[q.id]==q.g)removerErro(q.id)});const hist=JSON.parse(localStorage.getItem('historicoSimulados')||'[]');hist.push({data:new Date().toLocaleDateString('pt-BR'),nota,ac});localStorage.setItem('historicoSimulados',JSON.stringify(hist));renderHistorico();localStorage.setItem('ultimoSimulado',JSON.stringify({nota,ac,por}));renderProgresso();document.getElementById('res').innerHTML=`<div class="card" style="text-align:center"><div class="score-big">${nota}/80</div><p>${ac} acertos de ${sim.length} questões ${nota>=40?'• ✅ Acima da nota de corte!':'• ⚠️ Abaixo dos 40 — revise os Específicos (peso 2)'}</p><p class="small">${DISCIPLINAS.map(d=>`${d}: <b>${por[d]||0}</b>`).join(' • ')}</p><button class="btn" onclick="salvar()">🏆 Salvar no RankPro</button></div>`;document.getElementById('res').scrollIntoView({behavior:'smooth'})};
 window.salvar=()=>{let nome=document.getElementById('nome').value||'Sem nome';let r=JSON.parse(localStorage.getItem('rank')||'[]');r.push({nome,nota:last.nota,ac:last.ac});localStorage.setItem('rank',JSON.stringify(r));renderRank();alert('Salvo no RankPro!')};
 function renderRank(){let r=JSON.parse(localStorage.getItem('rank')||'[]').sort((a,b)=>b.nota-a.nota);document.getElementById('rankBody').innerHTML=r.length?r.map((x,i)=>`<tr><td>${i==0?'🥇':i==1?'🥈':i==2?'🥉':i+1}</td><td>${x.nome}</td><td><b>${x.nota}</b></td><td>${x.ac}</td></tr>`).join(''):'<tr><td colspan="4" class="small">Nenhuma nota salva ainda. Faça um simulado!</td></tr>'}
 window.corrigir=()=>{let t=document.getElementById('txt').value.trim();let linhas=t.split('\n').filter(x=>x.trim());let palavras=t.split(/\s+/).filter(Boolean);let paras=t.split(/\n\s*\n/).filter(x=>x.trim());let conectivos=['portanto','além disso','dessa forma','nesse sentido','entretanto','contudo','embora','porém','assim','logo','consequentemente','por outro lado'];let usados=conectivos.filter(c=>t.toLowerCase().includes(c));let erros=[];let riscos={'haviam':'havia','à pé':'a pé','meio que':'informal','visar melhorias':'visar a melhorias','preferir do que':'preferir a'};Object.keys(riscos).forEach(k=>{if(t.toLowerCase().includes(k))erros.push(k+' → '+riscos[k])});let frases=t.split(/[.!?]+/);let longas=frases.filter(f=>f.split(/\s+/).length>32).length;let desc=Math.min(15,erros.length*0.25+longas*0.25);let gram=Math.max(0,15-desc);let e1=parseFloat(document.getElementById('r1').value),e2=parseFloat(document.getElementById('r2').value);let total=Math.round((gram+e1+e2)*10)/10;document.getElementById('stats').innerText=`Linhas: ${linhas.length}/30 • Palavras: ${palavras.length} • Parágrafos: ${paras.length} • Conectivos: ${usados.join(', ')||'nenhum'}`;document.getElementById('redRes').innerHTML=`<div class="card"><h3>Nota estimada: ${total}/30 ${total>=15?'✅ Aprovado':'❌ Abaixo de 15'}</h3><p>Gramática: ${gram}/15 (desconto ${desc})<br>Estrutura: ${e1}/7,5<br>Conteúdo: ${e2}/7,5</p><p><b>Erros:</b> ${erros.join('; ')||'nenhum óbvio'}</p><p>${linhas.length<20?'Texto curto para 20–30 linhas. ':''}${paras.length<3?'Use 4 parágrafos. ':''}${usados.length<2?'Use mais conectivos. ':''}${longas>0?'Quebre frases longas. ':''}</p></div>`};
 function countdown(){let d=new Date('2027-01-31T13:00:00')-new Date();if(d<0)d=0;let dias=Math.floor(d/86400000);document.getElementById('cdD').innerText=dias;document.getElementById('cdH').innerText=Math.floor(d/3600000)%24;document.getElementById('cdM').innerText=Math.floor(d/60000)%60;document.getElementById('cdS').innerText=Math.floor(d/1000)%60;document.getElementById('pillDias').innerText=dias}
 setInterval(countdown,1000);countdown();
-renderQ();renderRank();renderChecks();renderProgresso();
+renderQ();renderRank();renderChecks();renderProgresso();renderErros();renderHistorico();
 </script></body></html>
