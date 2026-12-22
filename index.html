@@ -44,7 +44,7 @@
   </div>
 
   <div class="grid">
-    <div class="card stat"><div class="ic">📋</div><div class="num">120</div><div class="lbl">questões comentadas no banco — simulado de 60 no formato oficial, valendo <b>80 pontos</b></div></div>
+    <div class="card stat"><div class="ic">📋</div><div class="num">160</div><div class="lbl">questões comentadas no banco — simulado de 60 no formato oficial, valendo <b>80 pontos</b></div></div>
     <div class="card stat"><div class="ic">⚖️</div><div class="num">Peso 2</div><div class="lbl">nas 20 questões de <b>Conhecimentos Específicos</b> (40 dos 80 pontos)</div></div>
     <div class="card stat"><div class="ic">🎯</div><div class="num">40 pts</div><div class="lbl">nota de corte + mínimos por disciplina para não ser eliminado</div></div>
     <div class="card stat"><div class="ic">✍️</div><div class="num">20–30</div><div class="lbl">linhas de redação valendo <b>30 pontos</b> (mínimo de 15)</div></div>
@@ -120,7 +120,8 @@
 <script type="module">
 import {QUESTOES_60,FLASHCARDS,TEMAS_REDACAO} from './dados.js';
 import {QUESTOES_EXTRA} from './dados-extra.js';
-const Q=[...QUESTOES_60,...QUESTOES_EXTRA]; let last=null;
+import {QUESTOES_REFORCO} from './dados-reforco.js';
+const Q=[...QUESTOES_60,...QUESTOES_EXTRA,...QUESTOES_REFORCO]; let last=null;
 const DISCIPLINAS=['Português','Raciocínio Lógico','Direito','Informática','Específicos'];
 const CHECKS=[
 {id:'d1a',dia:'dia1',txt:'08:00–09:30 • Específicos 1: Lei 13.022, uso da força, Direitos Humanos'},
