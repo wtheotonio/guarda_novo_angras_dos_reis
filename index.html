@@ -195,7 +195,9 @@ function renderRank(){let r=JSON.parse(localStorage.getItem('rank')||'[]').sort(
 window.corrigir=()=>{
 let t=document.getElementById('txt').value.trim();
 let tema=document.getElementById('tema').value;
-let linhas=t.split('\n').filter(x=>x.trim());
+let linhasBrutas=t.split('\n').filter(x=>x.trim());
+let palavrasTmp=t.split(/\s+/).filter(Boolean).length;
+let linhas={length:Math.max(linhasBrutas.length,Math.round(palavrasTmp/13))};
 let palavras=t.split(/\s+/).filter(Boolean);
 let paras=t.split(/\n\s*\n/).filter(x=>x.trim());
 let conectivos=['portanto','além disso','dessa forma','nesse sentido','entretanto','contudo','embora','porém','assim','logo','consequentemente','por outro lado','em primeiro lugar','diante disso','por fim'];
